@@ -1,0 +1,26 @@
+# Go build output
+departure-board-server
+departure-board-server.exe
+
+# Cross-compiled binaries
+*.out
+
+# Test cache and coverage
+*.test
+*.prof
+coverage.out
+
+# CGo build artifacts (LED matrix)
+*.a
+*.so
+*.d
+
+# Editor / IDE
+.vscode/
+.idea/
+*.swp
+*~
+
+# OS
+Thumbs.db
+.DS_Store
