@@ -141,14 +141,14 @@ func (s *BoardSection) blit(frame []byte, frameW, frameH, xOff, yOff int) {
 
 	for cy := 0; cy < cH; cy++ {
 		fy := s.OutputY + yOff + cy
-		if fy < 0 || fy >= frameH {
+		if fy < s.OutputY || fy >= s.OutputY+s.OutputH || fy < 0 || fy >= frameH {
 			continue
 		}
 		rowSrc := cy * cW * 3
 		rowDst := fy * frameW * 3
 		for cx := 0; cx < cW; cx++ {
 			fx := s.OutputX + xOff + cx
-			if fx < 0 || fx >= frameW {
+			if fx < s.OutputX || fx >= s.OutputX+s.OutputW || fx < 0 || fx >= frameW {
 				continue
 			}
 			src := rowSrc + cx*3

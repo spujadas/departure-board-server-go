@@ -18,6 +18,16 @@ package display
 #cgo LDFLAGS: -L/usr/local/lib -lrgbmatrix -lstdc++ -lm
 #include "led-matrix-c.h"
 #include <stdlib.h>
+#include <stdint.h>
+
+static void render_frame(struct LedCanvas *canvas, int width, int height, const uint8_t *frame) {
+    for (int y = 0; y < height; y++) {
+        for (int x = 0; x < width; x++) {
+            int idx = (y * width + x) * 3;
+            led_canvas_set_pixel(canvas, x, y, frame[idx], frame[idx+1], frame[idx+2]);
+        }
+    }
+}
 */
 import "C"
 import (
@@ -26,40 +36,44 @@ import (
 )
 
 type LEDMatrix struct {
-	matrix *C.struct_RGBLedMatrix
-	canvas *C.struct_LedCanvas
-	width  int
-	height int
+	matrix    *C.struct_RGBLedMatrix
+	offscreen *C.struct_LedCanvas
+	width     int
+	height    int
 }
 
 func NewLEDDisplay(width, height int) (*LEDMatrix, error) {
+	mapping := C.CString("adafruit-hat")
+	defer C.free(unsafe.Pointer(mapping))
+
 	var opts C.struct_RGBLedMatrixOptions
+	opts.hardware_mapping = mapping
 	opts.rows = C.int(height)
 	opts.cols = C.int(width / 3) // assumes 3 chained 64-wide panels
 	opts.chain_length = 3
+	opts.pwm_bits = 7 // 7-bit PWM is enough for text; reduces background thread CPU vs default 11
 
-	matrix := C.led_matrix_create_from_options(&opts, nil, nil)
+	var rtOpts C.struct_RGBLedRuntimeOptions
+	rtOpts.gpio_slowdown = 1 // Pi Zero requires slowdown=1
+
+	matrix := C.led_matrix_create_from_options_and_rt_options(&opts, &rtOpts)
 	if matrix == nil {
 		return nil, fmt.Errorf("failed to create LED matrix")
 	}
-	canvas := C.led_matrix_get_canvas(matrix)
 
-	return &LEDMatrix{matrix: matrix, canvas: canvas, width: width, height: height}, nil
+	offscreen := C.led_matrix_create_offscreen_canvas(matrix)
+
+	return &LEDMatrix{matrix: matrix, offscreen: offscreen, width: width, height: height}, nil
 }
 
+// Render writes frame to the offscreen canvas and swaps it to the display on
+// the next vsync, eliminating write/scan-thread contention on the live canvas.
 func (m *LEDMatrix) Render(frame []byte, width, height int) error {
-	for y := 0; y < height; y++ {
-		for x := 0; x < width; x++ {
-			idx := (y*width + x) * 3
-			C.led_canvas_set_pixel(m.canvas,
-				C.int(x), C.int(y),
-				C.uint8_t(frame[idx]),
-				C.uint8_t(frame[idx+1]),
-				C.uint8_t(frame[idx+2]),
-			)
-		}
+	if len(frame) == 0 {
+		return nil
 	}
-	_ = unsafe.Pointer(nil) // keep unsafe import used
+	C.render_frame(m.offscreen, C.int(width), C.int(height), (*C.uint8_t)(unsafe.Pointer(&frame[0])))
+	m.offscreen = C.led_matrix_swap_on_vsync(m.matrix, m.offscreen)
 	return nil
 }
 
