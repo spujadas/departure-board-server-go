@@ -1,0 +1,13 @@
+[Unit]
+Description=Departure Board Server
+After=network-online.target
+Wants=network-online.target
+
+[Service]
+Type=simple
+ExecStart=/usr/local/bin/departure-board -display led -addr :50051 -width 192 -height 32 -fps 30
+Restart=on-failure
+RestartSec=5
+
+[Install]
+WantedBy=multi-user.target

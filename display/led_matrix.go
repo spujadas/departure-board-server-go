@@ -20,6 +20,10 @@ package display
 #include <stdlib.h>
 #include <stdint.h>
 
+static void opts_disable_busy_waiting(struct RGBLedMatrixOptions *opts) {
+    opts->disable_busy_waiting = 1;
+}
+
 static void render_frame(struct LedCanvas *canvas, int width, int height, const uint8_t *frame) {
     for (int y = 0; y < height; y++) {
         for (int x = 0; x < width; x++) {
@@ -51,7 +55,9 @@ func NewLEDDisplay(width, height int) (*LEDMatrix, error) {
 	opts.rows = C.int(height)
 	opts.cols = C.int(width / 3) // assumes 3 chained 64-wide panels
 	opts.chain_length = 3
-	opts.pwm_bits = 7 // 7-bit PWM is enough for text; reduces background thread CPU vs default 11
+	opts.pwm_bits = 5            // 5-bit PWM sufficient for text; reduces PWM thread CPU
+	opts.limit_refresh_rate_hz = 60 // cap PWM scan thread at 2× FPS; lower values reduce CPU more
+	C.opts_disable_busy_waiting(&opts) // sleep between scans instead of spinning; reduces CPU ~90% → ~50%
 
 	var rtOpts C.struct_RGBLedRuntimeOptions
 	rtOpts.gpio_slowdown = 1 // Pi Zero requires slowdown=1

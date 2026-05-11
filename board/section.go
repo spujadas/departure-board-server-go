@@ -41,6 +41,10 @@ func (s *BoardSection) Reset() {
 	s.movement.Reset()
 }
 
+func (s *BoardSection) ResetMovement() {
+	s.movement = &noMovement{}
+}
+
 // Update advances the animation by deltaMs milliseconds.
 func (s *BoardSection) Update(deltaMs int) {
 	s.movement.Update(deltaMs)

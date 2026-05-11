@@ -3,7 +3,6 @@ package server
 import (
 	"log"
 	"net/http"
-	"os"
 	"sync"
 	"time"
 
@@ -16,11 +15,12 @@ import (
 )
 
 type Server struct {
-	board    *board.Board
-	display  display.Display
-	fps      int
-	upgrader websocket.Upgrader
-	mu       sync.Mutex
+	board              *board.Board
+	display            display.Display
+	fps                int
+	upgrader           websocket.Upgrader
+	mu                 sync.Mutex
+	OnClientDisconnect func()
 }
 
 func New(b *board.Board, disp display.Display, fps int) *Server {
@@ -40,7 +40,6 @@ func (s *Server) ListenAndServe(addr string) error {
 	mux := http.NewServeMux()
 	mux.HandleFunc("/board", s.handleBoard)
 	mux.HandleFunc("/health", s.handleHealth)
-	mux.HandleFunc("/shutdown", s.handleShutdown)
 
 	return http.ListenAndServe(addr, mux)
 }
@@ -113,6 +112,11 @@ func (s *Server) handleBoard(w http.ResponseWriter, r *http.Request) {
 	}
 
 	log.Printf("client disconnected: %s", r.RemoteAddr)
+	if s.OnClientDisconnect != nil {
+		s.mu.Lock()
+		s.OnClientDisconnect()
+		s.mu.Unlock()
+	}
 }
 
 func (s *Server) applyUpdate(req messages.BoardSectionsUpdateRequest) messages.BoardSectionsUpdateResponse {
@@ -136,18 +140,4 @@ func (s *Server) applyUpdate(req messages.BoardSectionsUpdateRequest) messages.B
 
 func (s *Server) handleHealth(w http.ResponseWriter, r *http.Request) {
 	w.WriteHeader(http.StatusOK)
-}
-
-func (s *Server) handleShutdown(w http.ResponseWriter, r *http.Request) {
-	token := os.Getenv("RSHUTDOWN_TOKEN")
-	if token != "" && r.Header.Get("X-Shutdown-Token") != token {
-		http.Error(w, "forbidden", http.StatusForbidden)
-		return
-	}
-	w.WriteHeader(http.StatusOK)
-	go func() {
-		time.Sleep(100 * time.Millisecond)
-		log.Println("shutting down")
-		os.Exit(0)
-	}()
 }
