@@ -1,6 +1,6 @@
 package board
 
-import "github.com/spujadas/departure-board-server/messages"
+import "github.com/spujadas/departure-board-server-go/messages"
 
 // SectionContent holds the raw pixel buffer for one board section.
 // Pixels are flat RGB bytes: pixel at (x,y) starts at (y*Width+x)*3.

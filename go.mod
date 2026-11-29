@@ -1,4 +1,4 @@
-module github.com/spujadas/departure-board-server
+module github.com/spujadas/departure-board-server-go
 
 go 1.21
 

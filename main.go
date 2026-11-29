@@ -7,9 +7,9 @@ import (
 	"net"
 	"os"
 
-	"github.com/spujadas/departure-board-server/board"
-	"github.com/spujadas/departure-board-server/display"
-	"github.com/spujadas/departure-board-server/server"
+	"github.com/spujadas/departure-board-server-go/board"
+	"github.com/spujadas/departure-board-server-go/display"
+	"github.com/spujadas/departure-board-server-go/server"
 )
 
 func main() {

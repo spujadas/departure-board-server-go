@@ -1,6 +1,6 @@
 package board
 
-import "github.com/spujadas/departure-board-server/messages"
+import "github.com/spujadas/departure-board-server-go/messages"
 
 // Movement is implemented by all movement types. The offsets it exposes
 // are relative to the top-left corner of the board section.

@@ -9,9 +9,9 @@ import (
 	"github.com/gorilla/websocket"
 	"github.com/vmihailenco/msgpack/v5"
 
-	"github.com/spujadas/departure-board-server/board"
-	"github.com/spujadas/departure-board-server/display"
-	"github.com/spujadas/departure-board-server/messages"
+	"github.com/spujadas/departure-board-server-go/board"
+	"github.com/spujadas/departure-board-server-go/display"
+	"github.com/spujadas/departure-board-server-go/messages"
 )
 
 type Server struct {
