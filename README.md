@@ -4,7 +4,7 @@ A Go WebSocket server that drives the departure board display. Clients (the [dep
 
 Two display backends are supported:
 
-- **Virtual** — no-op; for local development on any OS.
+- **Virtual** — draws in the terminal (which needs to be at least as wide as the board, i.e. 192 columns by default); for local development on any OS.
 - **LED matrix** — CGo wrapper around [rpi-rgb-led-matrix](https://github.com/hzeller/rpi-rgb-led-matrix); runs on Raspberry Pi with physical LED panels.
 
 
@@ -84,7 +84,7 @@ x=0                                x=191
 | Method | Path | Description |
 |---|---|---|
 | `GET` | `/health` | Returns `200 OK` |
-| `WS` | `/board` | WebSocket — accepts `BoardSectionsUpdateRequest` (MessagePack) |
+| `WS` | `/board` | WebSocket — accepts `BoardSectionsUpdateRequest` (MessagePack); connections from web pages (i.e. with an `Origin` header) are rejected |
 
 
 
@@ -112,18 +112,13 @@ go test ./...
 
 The physical board is a Raspberry Pi Zero W running Raspberry Pi OS. The server must be built natively on the Pi.
 
-### Deploying from a dev machine
+### Deploying
 
-Copy the source:
-
-```bash
-scp -r departure-board-server-go/. pi@<pi-host>:~/departure-board-server-go/
-```
-
-SSH in and build:
+On the Pi, clone the repository (or run `git pull` if it's already cloned), and build:
 
 ```bash
-cd ~/departure-board-server-go
+git clone https://github.com/spujadas/departure-board-server-go.git
+cd departure-board-server-go
 mkdir -p ~/build-tmp && TMPDIR=~/build-tmp go build -tags led -o departure-board . && rm -rf ~/build-tmp
 ```
 

@@ -42,9 +42,9 @@ This is a Go WebSocket server that drives a physical split-flap / LED departure 
 
 - **`messages`** — MessagePack wire types only. Every field carries an explicit `msgpack` struct tag matching the client protocol.
 
-- **`display`** — `Display` interface with two implementations: `Virtual` (no-op, for development) and `LEDMatrix` (CGo wrapper around `rpi-rgb-led-matrix`). The LED implementation is behind the `led` build tag; the stub in `led_matrix_stub.go` satisfies the linker on non-Pi builds.
+- **`display`** — `Display` interface with two implementations: `Virtual` (draws in the terminal, for development) and `LEDMatrix` (CGo wrapper around `rpi-rgb-led-matrix`). The LED implementation is behind the `led` build tag; the stub in `led_matrix_stub.go` satisfies the linker on non-Pi builds.
 
-- **`server`** — HTTP server with two endpoints: `/board` (WebSocket), `/health` (200 OK). A single `sync.Mutex` serialises animation-loop reads and WebSocket-handler writes to the board.
+- **`server`** — HTTP server with two endpoints: `/board` (WebSocket; rejects requests with an `Origin` header, i.e. from web pages), `/health` (200 OK). A single `sync.Mutex` serialises animation-loop reads and WebSocket-handler writes to the board.
 
 ### Display layout
 
@@ -62,19 +62,14 @@ The Pi root filesystem is mounted read-only (`ro` in `/etc/fstab`). Run `rw` bef
 
 ### Deploying updates
 
-From Windows, copy the source:
-
-```powershell
-scp -r departure-board-server-go\. pi@<pi-host>:~/departure-board-server-go/
-```
-
-Then SSH in and run:
+On the Pi, with the repository cloned from GitHub (`<clone>` is its directory):
 
 ```bash
 rw
 
 # Build (use ~/build-tmp because /tmp is a 256 MB tmpfs; still needed for CGo linker)
-cd ~/departure-board-server-go
+cd <clone>
+git pull
 mkdir -p ~/build-tmp && TMPDIR=~/build-tmp go build -tags led -o departure-board . && rm -rf ~/build-tmp
 
 # Install binary and service
@@ -126,9 +121,9 @@ Current optimisations in `display/led_matrix.go`:
 
 | Setting | Value | Why |
 |---|---|---|
-| `pwm_bits` | 7 | Reduces PWM cycles by ~16× vs default 11; imperceptible for text |
+| `pwm_bits` | 5 | Reduces PWM cycles by ~64× vs default 11; sufficient for text |
 | `gpio_slowdown` | 1 | Pi Zero requires GPIO slowdown or writes race the hardware |
-| `limit_refresh_rate_hz` | 120 | Caps the PWM scan thread to 120 Hz (4× the 30 FPS target); without a cap the thread runs unlimited |
+| `limit_refresh_rate_hz` | 60 | Caps the PWM scan thread to 60 Hz (2× the 30 FPS target); without a cap the thread runs unlimited |
 | `disable_busy_waiting` | 1 | Sleeps between scans instead of spinning; requires `limit_refresh_rate_hz` to be set |
 | Canvas | offscreen + vsync swap | Eliminates write/scan-thread contention on the live canvas |
 
@@ -137,8 +132,7 @@ Current optimisations in `display/led_matrix.go`:
 **Render path note:** The library's `led_canvas_set_pixels` and `set_image` C API functions are per-pixel loops internally — the canvas stores a GPIO bit-plane buffer (not RGB), so each pixel write fans out to `pwm_bits` scattered memory locations. There is no bulk transfer path. The current `render_frame` CGo helper (one CGo call per frame, loop in C) is already the optimal approach for the C API.
 
 Further tuning levers if CPU needs to drop more:
-- `opts.pwm_bits` — can go as low as 5 for text-only content
-- `opts.limit_refresh_rate_hz` — lower values (e.g. 60) reduce CPU further with no visible impact at 30 FPS
+- `opts.limit_refresh_rate_hz` — lower values reduce CPU further
 - `opts.pwm_lsb_nanoseconds` — increasing widens PWM pulses, slowing the thread
 
 Go adds ~10% CPU over a C++ equivalent (goroutine scheduler, idle GC); Rust would be similar to C++ but not worth rewriting for that margin.

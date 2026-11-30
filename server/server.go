@@ -29,7 +29,9 @@ func New(b *board.Board, disp display.Display, fps int) *Server {
 		display: disp,
 		fps:     fps,
 		upgrader: websocket.Upgrader{
-			CheckOrigin: func(r *http.Request) bool { return true },
+			// browsers always send an Origin header, board clients don't: reject
+			// browsers, so that web pages can't write to the board
+			CheckOrigin: func(r *http.Request) bool { return r.Header.Get("Origin") == "" },
 		},
 	}
 }
