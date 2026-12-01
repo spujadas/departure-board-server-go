@@ -90,13 +90,9 @@ x=0                                x=191
 
 ## Wire protocol
 
-Clients send **MessagePack-encoded** `BoardSectionsUpdateRequest` messages to `ws://<host>/board`. Each message targets one or more board sections by index and carries:
+Clients send [MessagePack](https://msgpack.org/) messages to `ws://<host>:50051/board`. Each message targets one or more board sections by index, with their pixels, and how to move them.
 
-- raw RGB pixel bytes (`content_w × content_h × 3`),
-- a list of `Movement` descriptors (no movement / static hold / scrolling),
-- `continue_movement` flag — if true and dimensions are unchanged, the existing movement state is preserved.
-
-See `messages/messages.go` for field definitions. The Python client implementation is in `departure-python/departure/board/`.
+See [PROTOCOL.md](PROTOCOL.md) to write a client, or another server.
 
 
 

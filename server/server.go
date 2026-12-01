@@ -14,6 +14,9 @@ import (
 	"github.com/spujadas/departure-board-server-go/messages"
 )
 
+// MaxMessageSize is the size in bytes above which a message closes the connection.
+const MaxMessageSize = 4 << 20
+
 type Server struct {
 	board              *board.Board
 	display            display.Display
@@ -82,6 +85,7 @@ func (s *Server) handleBoard(w http.ResponseWriter, r *http.Request) {
 		return
 	}
 	defer conn.Close()
+	conn.SetReadLimit(MaxMessageSize)
 	log.Printf("client connected: %s", r.RemoteAddr)
 
 	for {
@@ -96,7 +100,10 @@ func (s *Server) handleBoard(w http.ResponseWriter, r *http.Request) {
 		var req messages.BoardSectionsUpdateRequest
 		if err := msgpack.Unmarshal(data, &req); err != nil {
 			log.Printf("decode error: %v", err)
-			continue
+			// close, as a client waiting for a response would wait forever
+			message := websocket.FormatCloseMessage(websocket.CloseInvalidFramePayloadData, "not a valid message")
+			conn.WriteControl(websocket.CloseMessage, message, time.Now().Add(time.Second))
+			break
 		}
 
 		resp := s.applyUpdate(req)
@@ -131,6 +138,11 @@ func (s *Server) applyUpdate(req messages.BoardSectionsUpdateRequest) messages.B
 		idx := r.SectionIndex
 		if idx < 0 || idx >= len(s.board.Sections) {
 			statuses = append(statuses, messages.SectionStatus{SectionIndex: idx, Status: "noexists"})
+			continue
+		}
+		if err := r.Validate(); err != nil {
+			log.Printf("section %d: %v", idx, err)
+			statuses = append(statuses, messages.SectionStatus{SectionIndex: idx, Status: "invalid"})
 			continue
 		}
 		s.board.Sections[idx].ApplyUpdate(r)

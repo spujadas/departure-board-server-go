@@ -47,7 +47,7 @@ type BoardSectionsUpdateRequest struct {
 
 type SectionStatus struct {
 	SectionIndex int    `msgpack:"section_index"`
-	Status       string `msgpack:"status"` // "ok" | "noexists"
+	Status       string `msgpack:"status"` // "ok" | "noexists" | "invalid"
 }
 
 type BoardSectionsUpdateResponse struct {

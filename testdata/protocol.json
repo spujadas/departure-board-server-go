@@ -1,0 +1,1133 @@
+{
+ "description": "Test vectors for PROTOCOL.md. The board is 192x32, with sections of 192x10 at y = 0, 11 and 22, initially black. Each case starts from a new board. 'send' is a message (base64 of MessagePack; 'message' is the same, for reading), and 'statuses' is the response to expect. 'advance_ms' is time that elapses, and 'lit' is the pixels that aren't black afterwards (x, y, r, g, b), row by row.",
+ "cases": [
+  {
+   "name": "pixels are RGB, row by row, from the top left of the section",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgBp2NvbnRlbnSFpnBpeGVsc8QM/wAAAAAAAAAAAP8AoXcCoWgCqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTC",
+     "message": {
+      "requests": [
+       {
+        "section_index": 1,
+        "content": {
+         "pixels": "base64:/wAAAAAAAAAAAP8A",
+         "w": 2,
+         "h": 2,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [1, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 11, 255, 0, 0],
+      [1, 12, 0, 255, 0]
+     ]
+    },
+    {
+     "advance_ms": 5000,
+     "lit": [
+      [0, 11, 255, 0, 0],
+      [1, 12, 0, 255, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "initial offset",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQFrXlfb2Zmc2V0X2luaXQCrnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTC",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 5,
+           "y_offset_init": 2
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [5, 2, 255, 0, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "content is clipped to the section",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QkAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8AAAAAoXcBoWgMqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTC",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA/wAAAP8AAAAA",
+         "w": 1,
+         "h": 12,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 9, 255, 0, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "perpetual scroll: first step at once, one repeat, wraps",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QM////AAAAAAAAAAAAoXcEoWgBqHJlcGVhdF94w6hyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:////AAAAAAAAAAAA",
+         "w": 4,
+         "h": 1,
+         "repeat_x": true,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [3, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 99,
+     "lit": [
+      [3, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 1,
+     "lit": [
+      [2, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [1, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [0, 0, 255, 255, 255],
+      [4, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [3, 0, 255, 255, 255]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "list of movements: in turn, each from where the previous one ended, looping",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QMAAAAAAAAAAAA////oXcBoWgEqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkoOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50g650b3RhbF9kdXJhdGlvbszIrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsXNjcm9sbGluZ19jb250ZW50wIOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMCsGRlbHRhX3hfcGVyX3N0ZXAAsGRlbHRhX3lfcGVyX3N0ZXD/rXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:AAAAAAAAAAAA////",
+         "w": 1,
+         "h": 4,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": {
+           "total_duration": 200,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "scrolling_content": null
+         },
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 2,
+           "delta_x_per_step": 0,
+           "delta_y_per_step": -1,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 3, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 199,
+     "lit": [
+      [0, 3, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 1,
+     "lit": [
+      [0, 2, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [0, 1, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [0, 1, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 199,
+     "lit": [
+      [0, 1, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 1,
+     "lit": [
+      [0, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [0, 3, 255, 255, 255]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "only the initial offset of the first movement of a list counts",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkoOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50g650b3RhbF9kdXJhdGlvbmSteF9vZmZzZXRfaW5pdACteV9vZmZzZXRfaW5pdACxc2Nyb2xsaW5nX2NvbnRlbnTAg6tub19tb3ZlbWVudIKteF9vZmZzZXRfaW5pdAeteV9vZmZzZXRfaW5pdACuc3RhdGljX2NvbnRlbnTAsXNjcm9sbGluZ19jb250ZW50wLFjb250aW51ZV9tb3ZlbWVudMI=",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": {
+           "total_duration": 100,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "scrolling_content": null
+         },
+         {
+          "no_movement": {
+           "x_offset_init": 7,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 0, 255, 0, 0]
+     ]
+    },
+    {
+     "advance_ms": 500,
+     "lit": [
+      [0, 0, 255, 0, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "continue_movement keeps the position",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QM////AAAAAAAAAAAAoXcEoWgBqHJlcGVhdF94w6hyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:////AAAAAAAAAAAA",
+         "w": 4,
+         "h": 1,
+         "repeat_x": true,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [2, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QMAP8AAAAAAAAAAAAAoXcEoWgBqHJlcGVhdF94w6hyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50ww==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:AP8AAAAAAAAAAAAA",
+         "w": 4,
+         "h": 1,
+         "repeat_x": true,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": true
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [2, 0, 0, 255, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "without continue_movement, the movement restarts",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QM////AAAAAAAAAAAAoXcEoWgBqHJlcGVhdF94w6hyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:////AAAAAAAAAAAA",
+         "w": 4,
+         "h": 1,
+         "repeat_x": true,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [2, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QM////AAAAAAAAAAAAoXcEoWgBqHJlcGVhdF94w6hyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:////AAAAAAAAAAAA",
+         "w": 4,
+         "h": 1,
+         "repeat_x": true,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [3, 0, 255, 255, 255]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "continue_movement is ignored if the size changes",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QM////AAAAAAAAAAAAoXcEoWgBqHJlcGVhdF94w6hyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:////AAAAAAAAAAAA",
+         "w": 4,
+         "h": 1,
+         "repeat_x": true,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 100,
+     "lit": [
+      [2, 0, 255, 255, 255]
+     ]
+    },
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QPAP8AAAAAAAAAAAAAAAAAoXcFoWgBqHJlcGVhdF94w6hyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbmSrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50ww==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:AP8AAAAAAAAAAAAAAAAA",
+         "w": 5,
+         "h": 1,
+         "repeat_x": true,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": true
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [4, 0, 0, 255, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "an empty list of movements keeps the current one",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQFrXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTC",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 5,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QDAP8AoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkLFjb250aW51ZV9tb3ZlbWVudMI=",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:AP8A",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [5, 0, 0, 255, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "sections are independent",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5KErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTChK1zZWN0aW9uX2luZGV4Aqdjb250ZW50haZwaXhlbHPEA/8AAKF3AaFoAahyZXBlYXRfeMKocmVwZWF0X3nCqW1vdmVtZW50c5GDq25vX21vdmVtZW50gq14X29mZnNldF9pbml0AK15X29mZnNldF9pbml0AK5zdGF0aWNfY29udGVudMCxc2Nyb2xsaW5nX2NvbnRlbnTAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       },
+       {
+        "section_index": 2,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"],
+      [2, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 0, 255, 0, 0],
+      [0, 22, 255, 0, 0]
+     ]
+    },
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgCp2NvbnRlbnSFpnBpeGVsc8QAoXcAoWgAqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTC",
+     "message": {
+      "requests": [
+       {
+        "section_index": 2,
+        "content": {
+         "pixels": "base64:",
+         "w": 0,
+         "h": 0,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [2, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 0, 255, 0, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "no such section: the others are updated",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5OErXNlY3Rpb25faW5kZXgDp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTChK1zZWN0aW9uX2luZGV4/6djb250ZW50haZwaXhlbHPEA/8AAKF3AaFoAahyZXBlYXRfeMKocmVwZWF0X3nCqW1vdmVtZW50c5CxY29udGludWVfbW92ZW1lbnTChK1zZWN0aW9uX2luZGV4Aadjb250ZW50haZwaXhlbHPEA/8AAKF3AaFoAahyZXBlYXRfeMKocmVwZWF0X3nCqW1vdmVtZW50c5GDq25vX21vdmVtZW50gq14X29mZnNldF9pbml0AK15X29mZnNldF9pbml0AK5zdGF0aWNfY29udGVudMCxc2Nyb2xsaW5nX2NvbnRlbnTAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 3,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       },
+       {
+        "section_index": -1,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [],
+        "continue_movement": false
+       },
+       {
+        "section_index": 1,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [3, "noexists"],
+      [-1, "noexists"],
+      [1, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 11, 255, 0, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "invalid: the section is unchanged, the others are updated",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5GErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudMCxY29udGludWVfbW92ZW1lbnTC",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "ok"]
+     ]
+    },
+    {
+     "send": "gahyZXF1ZXN0c5KErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QB/6F3AaFoAahyZXBlYXRfeMKocmVwZWF0X3nCqW1vdmVtZW50c5GDq25vX21vdmVtZW50gq14X29mZnNldF9pbml0Ca15X29mZnNldF9pbml0AK5zdGF0aWNfY29udGVudMCxc2Nyb2xsaW5nX2NvbnRlbnTAsWNvbnRpbnVlX21vdmVtZW50woStc2VjdGlvbl9pbmRleAGnY29udGVudIWmcGl4ZWxzxAP/AAChdwGhaAGocmVwZWF0X3jCqHJlcGVhdF95wqltb3ZlbWVudHORg6tub19tb3ZlbWVudIKteF9vZmZzZXRfaW5pdACteV9vZmZzZXRfaW5pdACuc3RhdGljX2NvbnRlbnTAsXNjcm9sbGluZ19jb250ZW50wLFjb250aW51ZV9tb3ZlbWVudMI=",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/w==",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 9,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       },
+       {
+        "section_index": 1,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "invalid"],
+      [1, "ok"]
+     ]
+    },
+    {
+     "advance_ms": 0,
+     "lit": [
+      [0, 0, 255, 0, 0],
+      [0, 11, 255, 0, 0]
+     ]
+    }
+   ]
+  },
+  {
+   "name": "invalid movements",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5WErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50wLFzY3JvbGxpbmdfY29udGVudIatc3RlcF9kdXJhdGlvbgCrdG90YWxfc3RlcHMAsGRlbHRhX3hfcGVyX3N0ZXD/sGRlbHRhX3lfcGVyX3N0ZXAArXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsWNvbnRpbnVlX21vdmVtZW50woStc2VjdGlvbl9pbmRleACnY29udGVudIWmcGl4ZWxzxAP/AAChdwGhaAGocmVwZWF0X3jCqHJlcGVhdF95wqltb3ZlbWVudHORg6tub19tb3ZlbWVudMCuc3RhdGljX2NvbnRlbnTAsXNjcm9sbGluZ19jb250ZW50hq1zdGVwX2R1cmF0aW9uZKt0b3RhbF9zdGVwc/+wZGVsdGFfeF9wZXJfc3RlcACwZGVsdGFfeV9wZXJfc3RlcACteF9vZmZzZXRfaW5pdACteV9vZmZzZXRfaW5pdACxY29udGludWVfbW92ZW1lbnTChK1zZWN0aW9uX2luZGV4AKdjb250ZW50haZwaXhlbHPEA/8AAKF3AaFoAahyZXBlYXRfeMKocmVwZWF0X3nCqW1vdmVtZW50c5KDq25vX21vdmVtZW50wK5zdGF0aWNfY29udGVudIOudG90YWxfZHVyYXRpb27/rXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQAsXNjcm9sbGluZ19jb250ZW50wIOrbm9fbW92ZW1lbnTArnN0YXRpY19jb250ZW50g650b3RhbF9kdXJhdGlvbv+teF9vZmZzZXRfaW5pdACteV9vZmZzZXRfaW5pdACxc2Nyb2xsaW5nX2NvbnRlbnTAsWNvbnRpbnVlX21vdmVtZW50woStc2VjdGlvbl9pbmRleACnY29udGVudIWmcGl4ZWxzxAP/AAChdwGhaAGocmVwZWF0X3jCqHJlcGVhdF95wqltb3ZlbWVudHORg6tub19tb3ZlbWVudMCuc3RhdGljX2NvbnRlbnTAsXNjcm9sbGluZ19jb250ZW50wLFjb250aW51ZV9tb3ZlbWVudMKErXNlY3Rpb25faW5kZXgAp2NvbnRlbnSFpnBpeGVsc8QD/wAAoXcBoWgBqHJlcGVhdF94wqhyZXBlYXRfecKpbW92ZW1lbnRzkYOrbm9fbW92ZW1lbnSCrXhfb2Zmc2V0X2luaXQArXlfb2Zmc2V0X2luaXQArnN0YXRpY19jb250ZW50g650b3RhbF9kdXJhdGlvbgGteF9vZmZzZXRfaW5pdACteV9vZmZzZXRfaW5pdACxc2Nyb2xsaW5nX2NvbnRlbnTAsWNvbnRpbnVlX21vdmVtZW50wg==",
+     "message": {
+      "requests": [
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 0,
+           "total_steps": 0,
+           "delta_x_per_step": -1,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       },
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": {
+           "step_duration": 100,
+           "total_steps": -1,
+           "delta_x_per_step": 0,
+           "delta_y_per_step": 0,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          }
+         }
+        ],
+        "continue_movement": false
+       },
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": {
+           "total_duration": -1,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "scrolling_content": null
+         },
+         {
+          "no_movement": null,
+          "static_content": {
+           "total_duration": -1,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       },
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": null,
+          "static_content": null,
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       },
+       {
+        "section_index": 0,
+        "content": {
+         "pixels": "base64:/wAA",
+         "w": 1,
+         "h": 1,
+         "repeat_x": false,
+         "repeat_y": false
+        },
+        "movements": [
+         {
+          "no_movement": {
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "static_content": {
+           "total_duration": 1,
+           "x_offset_init": 0,
+           "y_offset_init": 0
+          },
+          "scrolling_content": null
+         }
+        ],
+        "continue_movement": false
+       }
+      ]
+     },
+     "statuses": [
+      [0, "invalid"],
+      [0, "invalid"],
+      [0, "invalid"],
+      [0, "invalid"],
+      [0, "invalid"]
+     ]
+    },
+    {
+     "advance_ms": 1000,
+     "lit": []
+    }
+   ]
+  },
+  {
+   "name": "no requests",
+   "steps": [
+    {
+     "send": "gahyZXF1ZXN0c5A=",
+     "message": {
+      "requests": []
+     },
+     "statuses": []
+    },
+    {
+     "advance_ms": 0,
+     "lit": []
+    }
+   ]
+  }
+ ]
+}
