@@ -9,6 +9,7 @@ import (
 	"reflect"
 	"strings"
 	"testing"
+	"time"
 
 	"github.com/gorilla/websocket"
 	"github.com/vmihailenco/msgpack/v5"
@@ -147,5 +148,40 @@ func TestRejectedMessages(t *testing.T) {
 			}
 			<-disconnected
 		})
+	}
+}
+
+// A connection lost without a close may only time out after the client has
+// reconnected: its disconnection mustn't reset the board.
+func TestStaleDisconnect(t *testing.T) {
+	disconnected := make(chan bool, 2)
+	s := newTestServer()
+	s.OnClientDisconnect = func() { disconnected <- true }
+	roundTrip := func(conn *websocket.Conn) {
+		data, _ := msgpack.Marshal(&messages.BoardSectionsUpdateRequest{})
+		if err := conn.WriteMessage(websocket.BinaryMessage, data); err != nil {
+			t.Fatal(err)
+		}
+		if _, _, err := conn.ReadMessage(); err != nil {
+			t.Fatal(err)
+		}
+	}
+	old := connect(t, s)
+	roundTrip(old)
+	latest := connect(t, s)
+	roundTrip(latest)
+
+	old.Close()
+	select {
+	case <-disconnected:
+		t.Fatal("old connection reset the board")
+	case <-time.After(200 * time.Millisecond):
+	}
+
+	latest.Close()
+	select {
+	case <-disconnected:
+	case <-time.After(2 * time.Second):
+		t.Fatal("latest connection didn't reset the board")
 	}
 }

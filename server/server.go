@@ -23,6 +23,7 @@ type Server struct {
 	fps                int
 	upgrader           websocket.Upgrader
 	mu                 sync.Mutex
+	latestClient       uint64 // id of the latest connection, guarded by mu
 	OnClientDisconnect func()
 }
 
@@ -86,6 +87,10 @@ func (s *Server) handleBoard(w http.ResponseWriter, r *http.Request) {
 	}
 	defer conn.Close()
 	conn.SetReadLimit(MaxMessageSize)
+	s.mu.Lock()
+	s.latestClient++
+	id := s.latestClient
+	s.mu.Unlock()
 	log.Printf("client connected: %s", r.RemoteAddr)
 
 	for {
@@ -123,7 +128,11 @@ func (s *Server) handleBoard(w http.ResponseWriter, r *http.Request) {
 	log.Printf("client disconnected: %s", r.RemoteAddr)
 	if s.OnClientDisconnect != nil {
 		s.mu.Lock()
-		s.OnClientDisconnect()
+		// a connection lost without a close (e.g. Wi-Fi drop) may only time out
+		// after the client has reconnected: don't wipe the new client's content
+		if id == s.latestClient {
+			s.OnClientDisconnect()
+		}
 		s.mu.Unlock()
 	}
 }
